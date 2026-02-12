@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShinHan Professional Oil Color Chart</title>
+    <style>
+        :root {
+            /* --- 視覺參數 --- */
+            --bg-color: #f4f5f7;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-sub: #7f8c8d;
+            --accent-color: #3498db;
+            --card-radius: 8px;
+            --card-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            --card-shadow-hover: 0 8px 15px rgba(0,0,0,0.1);
+            
+            /* 色票高度比例 */
+            --swatch-ratio: 16 / 9; 
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 1400px; /* 稍微加寬以容納更多資訊 */
+            margin: 0 auto;
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0 0 10px 0;
+            color: #222;
+        }
+        
+        p {
+            color: var(--text-sub);
+            margin-bottom: 25px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 12px 24px;
+            font-size: 16px;
+            border: 2px solid transparent;
+            border-radius: 50px;
+            outline: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        #searchInput:focus {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            border-color: var(--accent-color);
+        }
+
+        /* --- Grid Layout --- */
+        .color-grid {
+            display: grid;
+            /* 卡片稍微寬一點以顯示長名稱 */
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 20px;
+        }
+
+        /* --- Card Component --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            cursor: default;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--card-shadow-hover);
+        }
+
+        /* 純 CSS 顏色區塊 */
+        .swatch {
+            width: 100%;
+            aspect-ratio: var(--swatch-ratio);
+            background-color: #FFFFFF; /* 預設白色 */
+            border-bottom: 1px solid #eee;
+        }
+
+        .info {
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            min-height: 80px; /* 確保卡片高度一致 */
+        }
+
+        /* 卡片內部排版 */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .color-id {
+            font-size: 1.1em;
+            font-weight: 800;
+            color: #333;
+        }
+
+        .series {
+            font-size: 0.75em;
+            background: #eee;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .color-name {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 8px;
+            line-height: 1.2;
+            
+            /* 超過兩行省略 */
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .tech-info {
+            margin-top: auto; /* 推到底部 */
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            font-size: 0.7em;
+            color: #999;
+            border-top: 1px solid #f5f5f5;
+            padding-top: 6px;
+        }
+
+        .pigment {
+            max-width: 70%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lf {
+            font-family: monospace;
+            color: #666;
+        }
+
+        .no-result {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px;
+            color: var(--text-sub);
+            font-size: 1.1em;
+        }
+
+        /* --- Mobile Optimization --- */
+        @media (max-width: 600px) {
+            .color-grid {
+                grid-template-columns: repeat(2, 1fr); /* 手機改為 2 列 */
+                gap: 12px;
+            }
+            .info { padding: 8px; min-height: 70px; }
+            .color-id { font-size: 1em; }
+            .color-name { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>ShinHan Oil Color</h1>
+        <p>Professional Series 109 Colors</p>
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" placeholder="Search ID (799) or Name (Crimson)...">
+        </div>
+    </header>
+
+    <main id="gridContainer" class="color-grid">
+        </main>
+</div>
+
+<script>
+    /**
+     * ShinHan Professional Oil Color Data
+     * Fields: id, name, lf (Lightfastness), pigment, series, hex (placeholder)
+     */
+const colorData = [
+        // ==========================
+        // --- Column 1 (Left) ---
+        // ==========================
+        { id: '799', name: 'ALIZARIN CRIMSON', lf: '★★', pigment: 'PR83', series: 'E', hex: '#9f2035' },
+        { id: '701', name: 'CRIMSON LAKE', lf: '★★★', pigment: 'PR177', series: 'D', hex: '#b92147' },
+        { id: '756', name: 'CARMINE', lf: '★★★', pigment: 'PR83', series: 'B', hex: '#c3204b' },
+        { id: '757', name: 'WINE RED', lf: '★★', pigment: 'PR12', series: 'A', hex: '#ba1652' },
+        { id: '796', name: 'COLUMBIA RED DEEP', lf: '★★★', pigment: 'PR168', series: 'D', hex: '#b20f3c' },
+        { id: '702', name: 'CHINESE RED', lf: '★★', pigment: 'PR3', series: 'C', hex: '#e22f45' },
+        { id: '797', name: 'SCARLET', lf: '★★★', pigment: 'PR188', series: 'C', hex: '#ce0040' },
+        { id: '785', name: 'CADMIUM SCARLET', lf: '★★★', pigment: 'PR108', series: 'E', hex: '#eb624f' },
+        { id: '784', name: 'CADMIUM RED DEEP', lf: '★★★', pigment: 'PR108', series: 'E', hex: '#e95b6b' },
+        { id: '783', name: 'CADMIUM CRIMSON', lf: '★★★', pigment: 'PR108', series: 'D', hex: '#b6576b' },
+        { id: '726', name: 'FRENCH RED VERMILION', lf: '★★', pigment: 'PR48:1', series: 'A', hex: '#e43753' },
+        { id: '703', name: 'VERMILION (H)', lf: '★★', pigment: 'PR48:1 PY1', series: 'C', hex: '#e05f28' },
+        { id: '765', name: 'PINK MADDER', lf: '★★', pigment: 'PR108', series: 'E', hex: '#df3d4a' },
+        { id: '790', name: 'AURORA PINK', lf: '★★', pigment: 'PV7 BV11', series: 'B', hex: '#ef91b6' },
+        { id: '764', name: 'PINK', lf: '★★', pigment: 'PR108 PW6', series: 'B', hex: '#f7c9d6' },
+        { id: '798', name: 'SHELL PINK', lf: '★★', pigment: 'PR188 PW6', series: 'A', hex: '#fce7ee' },
+        { id: '766', name: 'CORAL RED', lf: '★★★', pigment: 'PY37 PO20 PW4', series: 'B', hex: '#f1ae77' },
+        { id: '786', name: 'CADMIUM ORANGE PALE', lf: '★★', pigment: 'PO20', series: 'C', hex: '#f18e29' },
+        { id: '707', name: 'PERMANENT YELLOW ORANGE', lf: '★★', pigment: 'PY1 PO13', series: 'B', hex: '#e9811e' },
+        { id: '761', name: 'APRICOT YELLOW', lf: '★★★', pigment: 'PY1 PO20', series: 'B', hex: '#f3ae15' },
+        { id: '715', name: 'COBALT BLUE (H)', lf: '★★★', pigment: 'PB17:1 PB29 PW4', series: 'B', hex: '#006eb6' },
+        { id: '716', name: 'CERULEAN BLUE (H)', lf: '★★★', pigment: 'PG7 PB15:3 PW4', series: 'A', hex: '#0090cf' },
+        { id: '718', name: 'COMPOSE BLUE', lf: '★★★', pigment: 'PG7 PB15:3 PW4', series: 'A', hex: '#abd3dd' },
+        { id: '733', name: 'TURQUOISE BLUE', lf: '★★★', pigment: 'PB17:1 PW4', series: 'A', hex: '#93cba8' },
+        { id: '747', name: 'VERDITER BLUE', lf: '★★★', pigment: 'PB29 PW4', series: 'A', hex: '#8895ca' },
+        { id: '738', name: 'BLUE GREY', lf: '★★★', pigment: 'PG7 PB15:3 PW4', series: 'A', hex: '#b3c2e1' },
+        { id: '737', name: 'VIOLET GREY', lf: '★★', pigment: 'PB29 PV19 PW18', series: 'A', hex: '#c9c3dd' },
+        { id: '7105', name: 'LILAC', lf: '★★★', pigment: 'PV16 PW4', series: 'A', hex: '#dbbfd6' },
+        { id: '719', name: 'COBALT VIOLET LIGHT', lf: '★★★', pigment: 'PV16 PW4', series: 'F', hex: '#b17ab1' },
+        { id: '795', name: 'MANGANESE VIOLET', lf: '★★★★', pigment: 'PV16', series: 'E', hex: '#cb89b9' },
+        { id: '772', name: 'COBALT VIOLET PINK', lf: '★★★★', pigment: 'PV14', series: 'F', hex: '#cb87b8' },
+        { id: '741', name: 'ROSE VIOLET', lf: '★★★', pigment: 'PR122 PW4', series: 'A', hex: '#dd589a' },
+        { id: '758', name: 'COBALT VIOLET PALE', lf: '★★', pigment: 'PV23', series: 'C', hex: '#893b91' },
+        { id: '734', name: 'STABLE VIOLET', lf: '★★', pigment: 'PV23', series: 'B', hex: '#b9589d' },
+        { id: '760', name: 'MINERAL VIOLET', lf: '★★', pigment: 'PV23', series: 'A', hex: '#8b4e9b' },
+        { id: '768', name: 'BROWN RED', lf: '★', pigment: 'PB25', series: 'A', hex: '#c66e62' },
+
+        // ==========================
+        // --- Column 2 (Middle) ---
+        // ==========================
+        { id: '728', name: 'PERMANENT YELLOW DEEP', lf: '★★★', pigment: 'PY1 PO13', series: 'B', hex: '#f7da00' },
+        { id: '753', name: 'JAUNE BRILLIANT #4', lf: '★★★', pigment: 'PR101 PO20 PW4', series: 'A', hex: '#eecd88' },
+        { id: '732', name: 'NAPLES YELLOW', lf: '★★★', pigment: 'PR101 PY42 PW4', series: 'A', hex: '#f0e1a0' },
+        { id: '752', name: 'JAUNE BRILLIANT #3', lf: '★★★', pigment: 'PO20 PW4', series: 'A', hex: '#f6dbb0' },
+        { id: '750', name: 'JAUNE BRILLIANT #2', lf: '★★★', pigment: 'PY37 PO20 PW4', series: 'A', hex: '#f7ddc2' },
+        { id: '704', name: 'JAUNE BRILLIANT #1', lf: '★★★', pigment: 'PY37 PO20 PW4', series: 'A', hex: '#f7eedd' },
+        { id: '767', name: 'BEIGE', lf: '★★★', pigment: 'PY37 PW4', series: 'A', hex: '#f6f4dd' },
+        { id: '7104', name: 'PERMANENT YELLOW', lf: '★★★', pigment: 'PY74', series: 'C', hex: '#fed700' },
+        { id: '706', name: 'PERMANENT YELLOW LIGHT', lf: '★★★', pigment: 'PY1', series: 'C', hex: '#fff001' },
+        { id: '705', name: 'LEMON YELLOW', lf: '★★★', pigment: 'PY1', series: 'B', hex: '#fff490' },
+        { id: '743', name: 'LEMON YELLOW PALE', lf: '★★★', pigment: 'PY3 PW4', series: 'A', hex: '#fff9b3' },
+        { id: '787', name: 'CADMIUM YELLOW LIGHT', lf: '★★★', pigment: 'PY37', series: 'C', hex: '#ffe200' },
+        { id: '788', name: 'CADMIUM LEMON PRIM', lf: '★★★', pigment: 'PY37', series: 'B', hex: '#fef373' },
+        { id: '789', name: 'CADMIUM GREEN PRIM', lf: '★★★', pigment: 'PY37 PG18', series: 'D', hex: '#f3f19a' },
+        { id: '770', name: 'CINNABAR GREEN LIGHT', lf: '★★', pigment: 'PY3 PG7 PB24 PW4', series: 'B', hex: '#edf0b7' },
+        { id: '745', name: 'COMPOSE GREEN #1', lf: '★★★', pigment: 'PY37 PG7 PB24 PW4', series: 'A', hex: '#bfe0cd' },
+        { id: '744', name: 'PERMANENT GREEN LIGHT', lf: '★★★', pigment: 'PY1 PG8', series: 'B', hex: '#aed383' },
+        { id: '712', name: 'PERMANENT GREEN PALE', lf: '★★★', pigment: 'PY1 PG7', series: 'B', hex: '#6fbc5c' },
+        { id: '710', name: 'EMERALD GREEN', lf: '★★★', pigment: 'PY3 PG7 PW4', series: 'A', hex: '#64bea2' },
+        { id: '713', name: 'PERMANENT GREEN MIDDLE', lf: '★★★', pigment: 'PY1 PB15:3', series: 'B', hex: '#5ca56d' },
+        { id: '736', name: 'BROWN PINK', lf: '★★★★', pigment: 'PR101', series: 'D', hex: '#d49430' },
+        { id: '769', name: 'AUREOLIN', lf: '★★★', pigment: 'PY3 PB24', series: 'B', hex: '#feecaa' },
+        { id: '727', name: 'INDIAN YELLOW', lf: '★★★', pigment: 'PY12', series: 'D', hex: '#f0d700' },
+        { id: '708', name: 'YELLOW OCHRE', lf: '★★★★', pigment: 'PY42 PB24', series: 'A', hex: '#eed070' },
+        { id: '7101', name: 'GOLD OCHRE', lf: '★★★★', pigment: 'PR101 PO69', series: 'A', hex: '#b76d26' },
+        { id: '749', name: 'RAW SIENNA', lf: '★★★★', pigment: 'PBr7', series: 'B', hex: '#ecbd6f' },
+        { id: '776', name: 'MARS ORANGE', lf: '★★★★', pigment: 'PY37 PW4', series: 'A', hex: '#e5af6f' },
+        { id: '742', name: 'LIGHT RED BRIGHT', lf: '★★★', pigment: 'PR48:1 PY3 PY42', series: 'B', hex: '#e99242' },
+        { id: '775', name: 'ROSE GREY #2', lf: '★★★★', pigment: 'PB29 PBk6 PW4', series: 'B', hex: '#c48786' },
+        { id: '774', name: 'ROSE GREY #1', lf: '★★★★', pigment: 'PB29 PBk6 PW4', series: 'A', hex: '#d5a196' },
+        { id: '735', name: 'RED OCHRE', lf: '★★★★', pigment: 'PR101', series: 'A', hex: '#cf8264' },
+        { id: '722', name: 'BURNT SIENNA', lf: '★★★★', pigment: 'PR101', series: 'A', hex: '#ddab78' },
+        { id: '759', name: 'BURNT SIENNA DEEP', lf: '★★', pigment: 'PBr6', series: 'A', hex: '#d69d56' },
+        { id: '7106', name: 'BURNT UMBER LIGHT', lf: '★★★★', pigment: 'PBr7', series: 'A', hex: '#b49495' },
+        { id: '721', name: 'BURNT UMBER', lf: '★★★★', pigment: 'PBr6', series: 'A', hex: '#bf9366' },
+        { id: '7100', name: 'RAW UMBER LIGHT', lf: '★★★★', pigment: 'PY43', series: 'A', hex: '#d1bbbd' },
+
+        // ==========================
+        // --- Column 3 (Right) ---
+        // ==========================
+        { id: '780', name: 'VIRIDIAN GREEN', lf: '★★★', pigment: 'PG7', series: 'C', hex: '#00885a' },
+        { id: '730', name: 'ICE BLUE', lf: '★★★', pigment: 'PG7 PB15:3', series: 'B', hex: '#00969d' },
+        { id: '709', name: 'VIRIDIAN (H)', lf: '★★★', pigment: 'PG7', series: 'C', hex: '#00815b' },
+        { id: '791', name: 'COBALT GREEN PALE', lf: '★★★★', pigment: 'PG19', series: 'F', hex: '#bcdee0' },
+        { id: '792', name: 'COBALT GREEN DARK', lf: '★★★★', pigment: 'PG19', series: 'D', hex: '#a6cece' },
+        { id: '746', name: 'GREEN GREY', lf: '★★★', pigment: 'PR101 PY42 PG7 PW4', series: 'A', hex: '#9fbb81' },
+        { id: '771', name: 'CINNABAR GREEN DEEP', lf: '★★★', pigment: 'PY3 PG7 PB7', series: 'B', hex: '#b7b159' },
+        { id: '729', name: 'GREEN OXIDE OF CHROME', lf: '★★★★', pigment: 'PG7', series: 'A', hex: '#759e74' },
+        { id: '748', name: 'MONOCHROME WARM', lf: '★★★', pigment: 'PR101 PY42 PG7 PW4', series: 'A', hex: '#d5be8a' },
+        { id: '782', name: 'GREENISH YELLOW', lf: '★★★', pigment: 'PY1 PG7 PB7', series: 'A', hex: '#a39346' },
+        { id: '714', name: 'OLIVE GREEN', lf: '★★★', pigment: 'PR177 PY17 PG7 PBk6', series: 'B', hex: '#b1a961' },
+        { id: '711', name: 'SAP GREEN', lf: '★★★', pigment: 'PY17 PG8', series: 'A', hex: '#769f35' },
+        { id: '781', name: 'GRASS GREEN', lf: '★★★', pigment: 'PR101 PG7 PBk6', series: 'B', hex: '#2e7557' },
+        { id: '7103', name: 'DARK GREEN', lf: '★★★★', pigment: 'PG26', series: 'B', hex: '#018792' },
+        { id: '794', name: 'INDIGO', lf: '★★★', pigment: 'PB1', series: 'C', hex: '#0f294a' },
+        { id: '731', name: 'PRUSSIAN BLUE', lf: '★★★', pigment: 'PB27', series: 'A', hex: '#0056a1' },
+        { id: '762', name: 'HYDRANGEA BLUE', lf: '★★★', pigment: 'PB15:3', series: 'B', hex: '#00488c' },
+        { id: '763', name: 'MANGANESE BLUE', lf: '★★★', pigment: 'PB17:1 PG7', series: 'A', hex: '#005c7e' },
+        { id: '717', name: 'ULTRAMARINE BLUE', lf: '★★★', pigment: 'PB29', series: 'D', hex: '#004ea0' },
+        { id: '793', name: 'COBALT BLUE', lf: '★★★★', pigment: 'PB28', series: 'C', hex: '#9cc4e8' },
+        { id: '720', name: 'RAW UMBER', lf: '★★★★', pigment: 'PBr7', series: 'A', hex: '#b0956a' },
+        { id: '777', name: 'SEPIA', lf: '★★★', pigment: 'PR101 PB29 PBr7', series: 'B', hex: '#5d5a6b' },
+        { id: '778', name: "PAYNE'S GREY", lf: '★★★', pigment: 'PB29 PBk6', series: 'C', hex: '#466790' },
+        { id: '723', name: 'IVORY BLACK', lf: '★★★★', pigment: 'PBk9', series: 'A', hex: '#908e8f' },
+        { id: '7107', name: 'LAMP BLACK', lf: '★★★★', pigment: 'PBk6', series: 'A', hex: '#232c3d' },
+        { id: '773', name: 'MONOCHROME COOL', lf: '★★★★', pigment: 'PY42 PBk6 PW4', series: 'B', hex: '#b5a8a0' },
+        { id: '724', name: 'GREY OF GREY', lf: '★★★', pigment: 'PBk6 PW4', series: 'A', hex: '#d5d6da' },
+        { id: '755', name: 'FOUNDATION GREY', lf: '★★', pigment: 'PY42 PBk6 PW4', series: 'B', hex: '#f1f1e9' },
+        { id: '779', name: 'FOUNDATION GREENISH', lf: '★★★', pigment: 'PG7 PBk6 PW1', series: 'B', hex: '#e9e6d7' },
+        { id: '754', name: 'FOUNDATION UMBER', lf: '★★★', pigment: 'PBr6 PW1', series: 'B', hex: '#f7eedc' },
+        { id: '725', name: 'ZINC WHITE', lf: '★★★', pigment: 'PW4 PW6', series: 'B', hex: '#ffffff' },
+        { id: '739', name: 'SILVER WHITE', lf: '★★★', pigment: 'PW1 PW6', series: 'B', hex: '#ffffff' },
+        { id: '740', name: 'TITANIUM WHITE', lf: '★★★★', pigment: 'PW6', series: 'B', hex: '#ffffff' },
+        { id: '7108', name: 'PERMANENT WHITE', lf: '★★★★', pigment: 'PW6', series: 'B', hex: '#ffffff' },
+        { id: '7109', name: 'FOUNDATION WHITE', lf: '★★★', pigment: 'PW1 PW6', series: 'B', hex: '#ffffff' },
+        { id: '751', name: 'TRANSPARENT MEDIUM', lf: '★★★★', pigment: 'N/A', series: 'A', hex: '#fbf9e2' },
+
+        // --- Extra ---
+        { id: '7102', name: 'COFFEE BROWN', lf: '★★★', pigment: 'PR177 PY128 PG7', series: 'B', hex: '#7e023e' }
+    ];
+    const gridContainer = document.getElementById('gridContainer');
+    const searchInput = document.getElementById('searchInput');
+
+    /**
+     * Render the color grid
+     */
+    const renderList = (data) => {
+        if (!gridContainer) return;
+        gridContainer.innerHTML = '';
+
+        if (data.length === 0) {
+            gridContainer.innerHTML = '<div class="no-result">No colors found.</div>';
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        data.forEach(color => {
+            const card = document.createElement('article');
+            card.className = 'card';
+            
+            // XSS Prevention for rendered text
+            const safeId = color.id.replace(/[^a-zA-Z0-9-]/g, '');
+            const safeName = color.name.replace(/[<>]/g, '');
+            const safeLf = color.lf;
+            const safePigment = color.pigment.replace(/[<>]/g, '');
+            const safeSeries = color.series.replace(/[^a-zA-Z]/g, '');
+
+            card.innerHTML = `
+                <div class="swatch" style="background-color: ${color.hex};" title="${safeName}"></div>
+                <div class="info">
+                    <div class="card-header">
+                        <span class="color-id">${safeId}</span>
+                        <span class="series" title="Series ${safeSeries}">${safeSeries}</span>
+                    </div>
+                    <div class="color-name" title="${safeName}">${safeName}</div>
+                    <div class="tech-info">
+                        <span class="pigment" title="Pigments: ${safePigment}">${safePigment}</span>
+                        <span class="lf" title="Lightfastness">${safeLf}</span>
+                    </div>
+                </div>
+            `;
+            fragment.appendChild(card);
+        });
+
+        gridContainer.appendChild(fragment);
+    };
+
+    /**
+     * Handle Search
+     */
+    const handleSearch = (e) => {
+        const query = e.target.value.toUpperCase().trim();
+        
+        const filtered = colorData.filter(item => {
+            // Search by ID or Name
+            return item.id.includes(query) || item.name.includes(query);
+        });
+        
+        renderList(filtered);
+    };
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+        renderList(colorData);
+        if(searchInput) {
+            searchInput.addEventListener('input', handleSearch);
+        }
+    });
+</script>
+
+</body>
+</html>
